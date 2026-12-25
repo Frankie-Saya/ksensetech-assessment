@@ -8,7 +8,7 @@ let pendingAnalysis: ReturnType<typeof loadAnalysis> | undefined;
 async function loadAnalysis(key: string) {
   return analyze(await fetchPatients(key));
 }
-app.post('/api/refresh', async c => {
+app.get('/api/refresh', async c => {
   const key = process.env.DEMO_MED_API_KEY?.trim();
   if (!key) return c.json({ error: 'Configure DEMO_MED_API_KEY to load assessment data.' }, 400);
   try {

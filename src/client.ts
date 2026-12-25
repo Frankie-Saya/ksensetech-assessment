@@ -1,5 +1,3 @@
-import type { Alerts } from './scoring';
-
 const BASE = 'https://assessment.ksensetech.com/api';
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 type Options = { fetcher?: Fetcher; sleep?: (ms: number) => Promise<void>; base?: string };
@@ -28,7 +26,7 @@ async function getPage(page: number, limit: number, key: string, options: Option
   for (let attempt = 0; attempt < 4; attempt++) {
     let response: Response;
     try {
-      response = await fetcher(url, { headers: { 'x-api-key': key }, signal: AbortSignal.timeout(15_000) });
+      response = await fetcher(url, { method: 'GET', headers: { 'x-api-key': key }, signal: AbortSignal.timeout(15_000) });
     } catch {
       if (attempt === 3) throw new Error('Patient request failed after retries');
       await sleep(retryDelay(undefined, attempt));
@@ -114,13 +112,3 @@ export async function fetchPatients(key: string, options: Options = {}) {
   throw new Error('Pagination exceeded the 1,000-page limit');
 }
 
-// Submission is deliberately a single request because attempts are limited.
-export async function submitAlerts(key: string, alerts: Alerts, options: Options = {}) {
-  if (!key.trim()) throw new Error('DEMO_MED_API_KEY is required');
-  const response = await (options.fetcher ?? fetch)(`${options.base ?? BASE}/submit-assessment`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key },
-    body: JSON.stringify(alerts), signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) throw new Error(`Submission returned HTTP ${response.status}; check attempt status before retrying`);
-  return await response.json() as unknown;
-}

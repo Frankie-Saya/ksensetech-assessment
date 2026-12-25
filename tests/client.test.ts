@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { fetchPatients, submitAlerts } from '../src/client';
+import { fetchPatients } from '../src/client';
 import { analyze } from '../src/scoring';
 
 test('follows pagination and retries 429 and 503 with bounded delays', async () => {
@@ -41,11 +41,12 @@ test('stops after four attempts on server errors', async () => {
   expect(calls).toBe(4);
 });
 
-test('submission makes exactly one request on failure', async () => {
-  let calls = 0;
-  const fetcher = async () => { calls++; return new Response('', { status: 503 }); };
-  await expect(submitAlerts('test', { high_risk_patients: [], fever_patients: [], data_quality_issues: [] }, { fetcher })).rejects.toThrow('check attempt status');
-  expect(calls).toBe(1);
+test('retrieves patient pages using GET only', async () => {
+  const fetcher = async (_url: string, init?: RequestInit) => {
+    expect(init?.method).toBe('GET');
+    return Response.json({ data: [], pagination: { hasNext: false } });
+  };
+  await fetchPatients('test', { fetcher });
 });
 
 test('recovers from network errors, 500s and invalid JSON', async () => {

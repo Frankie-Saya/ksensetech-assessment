@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Analysis, Score } from '../src/scoring';
+import { SubmissionPreview } from './SubmissionPreview';
 import './style.css';
 
 type Filter = 'all' | 'high' | 'fever' | 'quality';
@@ -16,16 +17,17 @@ function Workspace() {
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [preview, setPreview] = useState(false);
 
   async function load() {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setPreview(false);
     try {
-      const response = await fetch('/api/refresh', { method: 'POST' });
+      const response = await fetch('/api/refresh');
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? 'Unable to load patients');
       setData(body);
       setFilter('all'); setSelected(null);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load patients'); }
+    } catch (e) { setData(null); setError(e instanceof Error ? e.message : 'Unable to load patients'); }
     finally { setBusy(false); }
   }
   useEffect(() => {
@@ -47,9 +49,10 @@ function Workspace() {
     <header className="top"><div className="top-inner"><div className="brand"><Mark/><span>DemoMed <small>HEALTHCARE</small></span></div><div className="top-tag"><span className="dot"/> Assessment workspace</div></div></header>
     <main>
       <section className="intro"><div><div className="eyebrow">CLINICAL DATA REVIEW</div><h1>Patient risk overview</h1><p>Review calculated risk scores and identify records that need attention.</p></div>
-        <div className="actions"><span className="source"><span className="dot"/> Assessment API</span><button className="primary" disabled={busy} onClick={() => void load()}>{busy ? 'Loading…' : 'Refresh data'}</button></div>
+        <div className="actions"><span className="source"><span className="dot"/> Assessment API</span><button disabled={busy} onClick={() => void load()}>{busy ? 'Loading…' : 'Refresh data'}</button><button className="primary" disabled={busy || !data} aria-expanded={preview} onClick={() => setPreview(!preview)}>Prepare submission</button></div>
       </section>
       {error && <div className="error" role="alert">{error}</div>}
+      {preview && data && <SubmissionPreview alerts={data.alerts} onClose={() => setPreview(false)}/>}
       <section className="metrics" aria-label="Alert filters">{cards.map(c => <button key={c.key} className={`metric ${c.tone} ${filter === c.key ? 'active' : ''}`} onClick={() => {setFilter(c.key); setSelected(null);}} aria-pressed={filter === c.key}>
         <span className="metric-label"><i/>{c.label}</span><strong>{c.count}</strong><span className="hint">{c.hint}</span>
       </button>)}</section>
