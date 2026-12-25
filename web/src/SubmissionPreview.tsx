@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { formatAlerts } from '../../../../src/domain/assessment/alerts';
-import type { Alerts } from '../../../../src/domain/assessment/scoring';
-import { sendApprovedSubmission } from './assessment-api';
+import { formatAlerts } from '../../src/domain/alerts';
+import type { Alerts } from '../../src/domain/scoring';
+import { sendApprovedSubmission } from './api';
 import { SubmissionConfirmation } from './SubmissionConfirmation';
 import './preview.css';
 

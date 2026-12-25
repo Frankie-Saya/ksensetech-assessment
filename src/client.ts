@@ -1,5 +1,5 @@
-import type { AssessmentGateway } from '../../application/assessment/ports';
-import type { Alerts } from '../../domain/assessment/scoring';
+import type { AssessmentGateway } from './app/ports';
+import type { Alerts } from './domain/scoring';
 
 const BASE = 'https://assessment.ksensetech.com/api';
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;

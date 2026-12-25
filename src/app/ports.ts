@@ -1,4 +1,4 @@
-import type { Alerts } from '../../domain/assessment/scoring';
+import type { Alerts } from '../domain/scoring';
 
 export interface AssessmentGateway {
   listPatients(): Promise<Record<string, unknown>[]>;

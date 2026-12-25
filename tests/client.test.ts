@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { fetchPatients } from '../../../src/infrastructure/demomed/http-gateway';
-import { analyze } from '../../../src/domain/assessment/scoring';
+import { fetchPatients } from '../src/client';
+import { analyze } from '../src/domain/scoring';
 
 test('follows pagination and retries 429 and 503 with bounded delays', async () => {
   const calls: string[] = [];

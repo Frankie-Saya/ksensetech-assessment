@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { formatAlerts } from '../../../src/domain/assessment/alerts';
-import { analyze } from '../../../src/domain/assessment/scoring';
+import { formatAlerts } from '../src/domain/alerts';
+import { analyze } from '../src/domain/scoring';
 
 test('exports the exact three alert lists for manual review', () => {
   const { alerts } = analyze([

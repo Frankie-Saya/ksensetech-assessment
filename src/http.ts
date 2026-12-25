@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { serveStatic } from 'hono/bun';
-import { AssessmentService, ReviewError } from '../../application/assessment/service';
+import { AssessmentService, ReviewError } from './app/service';
 
 export function createApp(service: AssessmentService) {
   const app = new Hono();

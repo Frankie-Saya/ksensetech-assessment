@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { AssessmentService } from '../../../src/application/assessment/service';
-import type { Alerts } from '../../../src/domain/assessment/scoring';
+import { AssessmentService } from '../src/app/service';
+import type { Alerts } from '../src/domain/scoring';
 
 function fixture() {
   const sent: Alerts[] = [];

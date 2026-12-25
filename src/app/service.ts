@@ -1,4 +1,4 @@
-import { analyze, type Analysis, type Alerts } from '../../domain/assessment/scoring';
+import { analyze, type Analysis, type Alerts } from '../domain/scoring';
 import type { AssessmentGateway } from './ports';
 
 export type ReviewedAnalysis = Analysis & { reviewId: string };

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { AssessmentService } from '../../../src/application/assessment/service';
-import { createApp } from '../../../src/interfaces/http/app';
+import { AssessmentService } from '../src/app/service';
+import { createApp } from '../src/http';
 
 test('HTTP submission requires explicit approval of a server-side review', async () => {
   let sends = 0;

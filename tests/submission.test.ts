@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createDemoMedGateway } from '../../../src/infrastructure/demomed/http-gateway';
+import { createDemoMedGateway } from '../src/client';
 
 test('approved gateway submission makes one request with the required payload', async () => {
   const calls: { url: string; init?: RequestInit }[] = [];

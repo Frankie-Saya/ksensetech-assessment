@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Score } from '../../../src/domain/assessment/scoring';
-import type { ReviewedAnalysis } from '../../../src/application/assessment/service';
-import { SubmissionPreview } from '../features/assessment/SubmissionPreview';
-import { loadReview } from '../features/assessment/assessment-api';
-import './style.css';
+import type { Score } from '../../src/domain/scoring';
+import type { ReviewedAnalysis } from '../../src/app/service';
+import { SubmissionPreview } from './SubmissionPreview';
+import { loadReview } from './api';
+import './styles.css';
 
 type Filter = 'all' | 'high' | 'fever' | 'quality';
 const labels = { blood_pressure: 'Blood pressure', temperature: 'Temperature', age: 'Age' };

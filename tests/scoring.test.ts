@@ -5,7 +5,7 @@ import {
   bloodPressure,
   scorePatient,
   temperatureRisk,
-} from '../../../src/domain/assessment/scoring';
+} from '../src/domain/scoring';
 
 describe('blood pressure', () => {
   test.each([

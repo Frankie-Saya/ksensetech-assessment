@@ -28,7 +28,7 @@ Loading, refreshing, previewing and exporting never submit. The backend sends on
 The CLI can generate a local JSON file without submitting it.
 
 ```sh
-docker compose exec app bun src/bootstrap/cli.ts analyze
+docker compose exec app bun src/cli.ts analyze
 ```
 
 The file is written to `assessment-results.json` inside the running container and is lost when the container is removed.
@@ -37,15 +37,14 @@ The file is written to `assessment-results.json` inside the running container an
 
 ```text
 src/
-  domain/assessment/       Risk rules, alert lists and JSON formatting
-  application/assessment/  Review and approval workflow, gateway interface
-  infrastructure/demomed/  DemoMed HTTP integration and response handling
-  interfaces/http/        Hono routes and HTTP responses
-  bootstrap/              Server and CLI composition
-web/src/
-  app/                    React workspace and global styles
-  features/assessment/    Review preview, confirmation and API client
-tests/                    Tests grouped by backend responsibility
+  app/           Review and approval workflow, gateway interface
+  domain/        Risk rules, alert lists and JSON formatting
+  client.ts      DemoMed HTTP integration and response handling
+  http.ts        Hono routes
+  server.ts      Server entry point
+  cli.ts         Analysis CLI
+web/src/         React workspace, review dialog and API client
+tests/           Automated tests
 ```
 
 The domain contains the scoring rules and has no dependency on HTTP or the UI. The application coordinates reviews and approvals through a gateway interface. The DemoMed adapter handles pagination, response normalization and bounded retries for retrieval. Submission uses one request without automatic retries. The backend retains each reviewed payload, so the submitted lists match the preview.

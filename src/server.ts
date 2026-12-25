@@ -1,6 +1,6 @@
-import { AssessmentService } from '../application/assessment/service';
-import { createDemoMedGateway } from '../infrastructure/demomed/http-gateway';
-import { createApp } from '../interfaces/http/app';
+import { AssessmentService } from './app/service';
+import { createDemoMedGateway } from './client';
+import { createApp } from './http';
 
 const key = process.env.DEMO_MED_API_KEY?.trim() ?? '';
 const service = new AssessmentService(createDemoMedGateway(key));

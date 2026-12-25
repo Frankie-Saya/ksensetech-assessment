@@ -1,4 +1,4 @@
-import type { ReviewedAnalysis } from '../../../../src/application/assessment/service';
+import type { ReviewedAnalysis } from '../../src/app/service';
 
 export async function loadReview(): Promise<ReviewedAnalysis> {
   const response = await fetch('/api/refresh');
