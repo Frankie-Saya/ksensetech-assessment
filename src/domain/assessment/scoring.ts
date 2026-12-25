@@ -50,29 +50,38 @@ export function scorePatient(patient: Record<string, unknown>): Score {
   if (temp === null) issues.push('temperature');
   if (age === null) issues.push('age');
   const id = patient.patient_id;
-  if (typeof id !== 'string' || !id.trim()) throw new Error('Patient is missing a valid patient_id');
+  if (typeof id !== 'string' || !id.trim())
+    throw new Error('Patient is missing a valid patient_id');
   return {
-    id: id.trim(), bp: bp ?? 0, temperature: temp ?? 0, age: age ?? 0,
+    id: id.trim(),
+    bp: bp ?? 0,
+    temperature: temp ?? 0,
+    age: age ?? 0,
     total: (bp ?? 0) + (temp ?? 0) + (age ?? 0),
-    fever: temp !== null && temp > 0, issues,
+    fever: temp !== null && temp > 0,
+    issues,
   };
 }
 
 export function analyze(patients: Record<string, unknown>[]) {
   const seen = new Set<string>();
-  const scores = patients.map(patient => {
+  const scores = patients.map((patient) => {
     const score = scorePatient(patient);
     if (seen.has(score.id)) throw new Error(`Duplicate patient ID: ${score.id}`);
     seen.add(score.id);
     return score;
   });
-  const ids = (predicate: (score: Score) => boolean) => scores.filter(predicate).map(s => s.id).sort();
+  const ids = (predicate: (score: Score) => boolean) =>
+    scores
+      .filter(predicate)
+      .map((s) => s.id)
+      .sort();
   return {
     scores,
     alerts: {
-      high_risk_patients: ids(s => s.total >= 4),
-      fever_patients: ids(s => s.fever),
-      data_quality_issues: ids(s => s.issues.length > 0),
+      high_risk_patients: ids((s) => s.total >= 4),
+      fever_patients: ids((s) => s.fever),
+      data_quality_issues: ids((s) => s.issues.length > 0),
     },
   };
 }

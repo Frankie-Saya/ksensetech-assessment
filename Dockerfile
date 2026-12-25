@@ -13,4 +13,4 @@ RUN bun install --frozen-lockfile --production
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/src ./src
 EXPOSE 3000
-CMD ["bun", "src/server.ts"]
+CMD ["bun", "src/bootstrap/server.ts"]

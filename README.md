@@ -1,59 +1,65 @@
 # DemoMed Risk Workspace
 
-A fictional healthcare assessment application built with Bun, TypeScript, Hono, and React. It retrieves paginated patient records, calculates the assessment’s risk scores, and presents three alert lists in an interactive workspace. This is a coding demonstration and is unsuitable for clinical decisions.
+A Dockerized healthcare assessment application using Bun, TypeScript, Hono and React. It retrieves fictional patient records from the DemoMed API, calculates risk scores and prepares three alert lists for review. This project is an assessment demonstration and is unsuitable for clinical decisions.
 
 ## Run with Docker
 
-Install Docker with Compose, then create your local configuration.
+Create `.env` from `.env.example` if it does not already exist, and set `DEMO_MED_API_KEY` to your assessment key.
 
 ```sh
-cp .env.example .env
 docker compose up --build -d
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` if the file does not already exist. Set `DEMO_MED_API_KEY` in `.env`, then open [http://localhost:3000](http://localhost:3000) after starting Compose. The workspace loads records from the assessment API on startup. Use **Refresh data** to retrieve them again. `PORT` controls the host port. The key stays in the backend environment. The local `.env` is excluded from Git and the Docker build context.
+Open [http://localhost:3000](http://localhost:3000). The dashboard retrieves records on load. **Refresh data** retrieves a new set. `PORT` controls the host port. The local `.env` is excluded from Git and the Docker build context.
 
 ```sh
 docker compose logs -f app
 docker compose down
 ```
 
-## Verify
+## Review and submit
+
+1. Select **Prepare submission** to inspect the high-risk, fever and data-quality ID lists.
+2. Use **Copy JSON** or **Download JSON** if you want to keep a copy.
+3. Select **Send Submission**, then **Confirm and send** to approve the reviewed payload. The dashboard displays the assessment response.
+
+Loading, refreshing, previewing and exporting never submit. The backend sends only after an explicit approval request for a current review. A review expires after 15 minutes and can be attempted once. If the result is uncertain, check the assessment attempt status before creating another review. Each submission consumes one of the three available attempts.
+
+The CLI can generate a local JSON file without submitting it.
+
+```sh
+docker compose exec app bun src/bootstrap/cli.ts analyze
+```
+
+The file is written to `assessment-results.json` inside the running container and is lost when the container is removed.
+
+## Project structure
+
+```text
+src/
+  domain/assessment/       Risk rules, alert lists and JSON formatting
+  application/assessment/  Review and approval workflow, gateway interface
+  infrastructure/demomed/  DemoMed HTTP integration and response handling
+  interfaces/http/        Hono routes and HTTP responses
+  bootstrap/              Server and CLI composition
+web/src/
+  app/                    React workspace and global styles
+  features/assessment/    Review preview, confirmation and API client
+tests/                    Tests grouped by backend responsibility
+```
+
+The domain contains the scoring rules and has no dependency on HTTP or the UI. The application coordinates reviews and approvals through a gateway interface. The DemoMed adapter handles pagination, response normalization and bounded retries for retrieval. Submission uses one request without automatic retries. The backend retains each reviewed payload, so the submitted lists match the preview.
+
+## How I verified this
 
 ```sh
 docker compose --profile tools run --rm --build checks
 ```
 
-This runs TypeScript checks, the Bun test suite, and the production React build in the build image. For local development with Bun 1.5, use `bun install --frozen-lockfile`, `bun run verify`, then run `bun run dev` and `bun run web` in separate terminals. Vite proxies `/api` to port 3000.
+This runs TypeScript checks, Bun tests and the production frontend build. For local development, run `bun install --frozen-lockfile` and `bun run verify`. Run `bun run dev` and `bun run web` in separate terminals for the Vite development interface.
 
-## Prepare the assessment payload
-
-After the dashboard loads, choose **Prepare submission** to review the three alert lists. **Copy JSON** and **Download JSON** export the payload for your manual submission. Preparing or exporting makes no network request. The application has no external submission function.
-
-The CLI can also generate the payload with the API key configured and the application running.
-
-```sh
-docker compose exec app bun src/cli.ts analyze
-```
-
-The command retrieves all pages and writes `assessment-results.json` inside the running container. Results are lost when the container is removed, so analyze again if needed. The CLI also works locally with `bun run assessment analyze`. Submit the reviewed JSON yourself using your preferred client. Each submission consumes an assessment attempt.
-
-## Design
-
-- `src/scoring.ts` contains pure scoring and alert generation functions. The higher blood-pressure stage wins. Invalid fields contribute zero and are listed as quality issues. Numeric strings are accepted after trimming. Missing or duplicate IDs stop analysis to avoid ambiguous alert lists.
-- `src/client.ts` retrieves up to 20 records per page, pauses between pages, and retries network errors, invalid JSON, 429s and transient server errors with bounded backoff. It honors `Retry-After` within a 30-second wait budget and reports longer delays. It accepts the documented `data` envelope and several alternate list shapes, normalizes common field names, and checks pagination totals. The external client only makes GET requests.
-- `src/alerts.ts` formats the three required arrays for the dashboard export and CLI.
-- `src/server.ts` provides the Hono API and serves the production frontend. `web/` contains the React workspace. Patient records are loaded exclusively from the assessment API.
-- `tests/` covers scoring boundaries, malformed inputs, alert thresholds, pagination, transient failures, and payload formatting.
-
-## How I verified this
-
-I checked the stage precedence by hand using `135/92`, which gives 3 points, and the fever and age boundaries using `99.6°F` and age 40, which each give 1 point. Together they total 5. The tests exercise incomplete readings such as `150/` and `/90`, nonnumeric values, and missing fields. Mock responses cover a 429 followed by a 503 and successful paginated requests. Synthetic fixtures are limited to automated tests.
-
-The TypeScript check, tests, and production build passed locally. The Docker Compose checks service runs the same verification. I started the Compose app and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations.
-
-During live testing, rapid requests produced HTTP 429. I switched to the documented maximum page size and added a pause between pages. The CLI then retrieved all 47 records, and the dashboard’s live endpoint returned the same record count and alert totals. No assessment submission was made during this check.
+I checked blood-pressure precedence by hand with `135/92`, which scores 3, and the fever and age boundaries with `99.6°F` and age 40, which each score 1. Tests cover malformed readings, missing values, pagination, rate limiting, transient failures and alternate response shapes. Submission tests use a mocked gateway to verify explicit approval, expiry, duplicate prevention and single-request behavior. With more time I would test additional response variations and multi-instance review storage.
 
 ## AI usage
 
-OpenAI Codex helped scaffold the application, implement scoring and integration tests, and draft the documentation. The first test doubles were typed as Bun’s full `fetch` interface, which also includes `preconnect`. The TypeScript check caught the mismatch. I changed the client’s injected fetch function to the narrower signature it actually uses and reran the checks.
+OpenAI Codex helped implement the application, tests and documentation. The first test doubles were typed as Bun’s full `fetch` interface, which also includes `preconnect`. TypeScript caught the mismatch. I narrowed the injected fetch signature and reran the checks.

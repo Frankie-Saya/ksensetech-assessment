@@ -1,6 +1,6 @@
-import { fetchPatients } from './client';
-import { analyze } from './scoring';
-import { formatAlerts } from './alerts';
+import { fetchPatients } from '../infrastructure/demomed/http-gateway';
+import { analyze } from '../domain/assessment/scoring';
+import { formatAlerts } from '../domain/assessment/alerts';
 
 const path = 'assessment-results.json';
 const key = process.env.DEMO_MED_API_KEY?.trim() ?? '';
