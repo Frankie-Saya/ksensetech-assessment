@@ -1,0 +1,55 @@
+# DemoMed Risk Workspace
+
+A fictional healthcare assessment application built with Bun, TypeScript, Hono, and React. It retrieves paginated patient records, calculates the assessment’s risk scores, and presents three alert lists in an interactive workspace. This is a coding demonstration and is unsuitable for clinical decisions.
+
+## Run with Docker
+
+Install Docker with Compose, then create your local configuration.
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+```
+
+On PowerShell, use `Copy-Item .env.example .env` if the file does not already exist. Open [http://localhost:3000](http://localhost:3000). The workspace starts with fictional demo records. Set `DEMO_MED_API_KEY` in `.env` and restart with `docker compose up -d` to enable **Load API data**. `PORT` controls the host port. The key stays in the backend environment. The local `.env` is excluded from Git and the Docker build context.
+
+```sh
+docker compose logs -f app
+docker compose down
+```
+
+## Verify
+
+```sh
+docker compose --profile tools run --rm --build checks
+```
+
+This runs TypeScript checks, the Bun test suite, and the production React build in the build image. For local development with Bun 1.5, use `bun install --frozen-lockfile`, `bun run verify`, then run `bun run dev` and `bun run web` in separate terminals. Vite proxies `/api` to port 3000.
+
+## Assessment submission
+
+With the API key configured and the application running, generate the alert lists first.
+
+```sh
+docker compose exec app bun src/cli.ts analyze
+docker compose exec app bun src/cli.ts submit --confirm
+```
+
+The first command retrieves all pages and writes `assessment-results.json` inside the running container. Review the printed lists before running the second command. Submission makes one POST and consumes an assessment attempt. If the response is interrupted, check the attempt status before submitting again. Results are lost when the container is removed, so analyze again if needed. The CLI also works locally with `bun run assessment analyze` and `bun run assessment submit --confirm`.
+
+## Design
+
+- `src/scoring.ts` contains pure scoring and alert generation functions. The higher blood-pressure stage wins. Invalid fields contribute zero and are listed as quality issues. Numeric strings are accepted after trimming. Missing or duplicate IDs stop analysis to avoid ambiguous alert lists.
+- `src/client.ts` retrieves pages sequentially, honors pagination metadata, and retries transient failures with bounded backoff. It accepts the documented `data` envelope and a few alternate list envelopes. Submission has no automatic retry.
+- `src/server.ts` provides the Hono API and serves the production frontend. `web/` contains the React workspace. `src/demo.ts` supplies offline examples.
+- `tests/` covers scoring boundaries, malformed inputs, alert thresholds, pagination, transient failures, and submission behavior.
+
+## How I verified this
+
+I checked the stage precedence by hand using `135/92`, which gives 3 points, and the fever and age boundaries using `99.6°F` and age 40, which each give 1 point. Together they total 5. I also checked `DEMO005` in the fixture by hand. Its scores are 2 for blood pressure, 1 for temperature, and 1 for age, giving a high-risk score of 4. The tests exercise incomplete readings such as `150/` and `/90`, nonnumeric values, and missing fields. Mock responses cover a 429 followed by a 503 and successful paginated requests.
+
+The TypeScript check, 51 tests, and production build passed locally and in the Docker Compose checks service. I started the Compose app, checked the home page and demo API responses, and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations and exercise the complete submission flow with an authorized assessment key.
+
+## AI usage
+
+OpenAI Codex helped scaffold the application, implement scoring and integration tests, and draft the documentation. The first test doubles were typed as Bun’s full `fetch` interface, which also includes `preconnect`. The TypeScript check caught the mismatch. I changed the client’s injected fetch function to the narrower signature it actually uses and reran the checks.
