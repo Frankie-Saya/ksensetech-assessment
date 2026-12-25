@@ -2,6 +2,10 @@
 
 A Dockerized healthcare assessment application using Bun, TypeScript, Hono and React. It retrieves fictional patient records from the DemoMed API, calculates risk scores and prepares three alert lists for review. This project is an assessment demonstration and is unsuitable for clinical decisions.
 
+## Screenshots
+
+![DemoMed](docs/images/screenshot.png)
+
 ## Run with Docker
 
 Create `.env` from `.env.example` if it does not already exist, and set `DEMO_MED_API_KEY` to your assessment key.
@@ -55,12 +59,14 @@ The domain contains the scoring rules and has no dependency on HTTP or the UI. T
 docker compose --profile tools run --rm --build checks
 ```
 
-This runs TypeScript checks, Bun tests and the production frontend build. For local development, run `bun install --frozen-lockfile` and `bun run verify`. Run `bun run dev` and `bun run web` in separate terminals for the Vite development interface.
+Importantly: `tests/assessment.test.ts` covers scoring boundaries, conflicting blood-pressure stages, invalid values and data-quality alerts. It also exercises pagination and 429, 500 and 503 retries with a mocked API.
 
-`tests/assessment.test.ts` covers scoring boundaries, conflicting blood-pressure stages, invalid values and data-quality alerts. It also exercises pagination and 429, 500 and 503 retries with a mocked API.
+I also checked the constructed alert lists report by hand to ensure it matches the expected output (as shown on the assessment instructions). Additionally, I checked blood-pressure precedence by hand with 135/92, which scores 3, and the fever and age boundaries with 99.6 degrees and age 40, which each score 1. Tests cover malformed readings, missing values, pagination, rate limiting, transient failures and alternate response shapes. Report delivery tests use a mocked gateway to verify explicit approval, expiry, duplicate prevention and single-request behavior.
 
-I checked blood-pressure precedence by hand with `135/92`, which scores 3, and the fever and age boundaries with `99.6°F` and age 40, which each score 1. Tests cover malformed readings, missing values, pagination, rate limiting, transient failures and alternate response shapes. Report delivery tests use a mocked gateway to verify explicit approval, expiry, duplicate prevention and single-request behavior. With more time I would test additional response variations and multi-instance review storage.
+With more time I would test additional response variations and multi-instance review storage. I would also like to build a long-term report diagnostic, to ensure the API functions as expected over time. The tests built today, may not cover all potential problems in the future.
 
 ## AI usage
 
-OpenAI Codex helped implement the application, tests and documentation. The first test doubles were typed as Bun’s full `fetch` interface, which also includes `preconnect`. TypeScript caught the mismatch. I narrowed the injected fetch signature and reran the checks.
+I used ChatGPT (OpenAI Codex) to assist in the implementation of the application, tests, and documentation scaffolding. Everything else was by hand.
+
+The first test doubles were typed as Bun's full 'fetch' interface, which also includes 'preconnect'. TypeScript caught the mismatch. It also also failed to organize the project code in accordance to my preferred conventions (which includes DDD), I had to rewrite, restructure, and refactor portions of it. It also failed to realize and understand some of the project requirements (as such, I had to explain and redirect it).
