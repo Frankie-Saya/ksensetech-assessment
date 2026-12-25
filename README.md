@@ -21,7 +21,7 @@ docker compose down
 
 1. Select **Prepare Report** to inspect the high-risk, fever and data-quality ID lists.
 2. Use **Copy JSON** or **Download JSON** if you want to keep a copy.
-3. Review the automatic validation results. Select **Send** when all checks pass, then **Confirm and send** to approve the payload. The dashboard displays the assessment response.
+3. Review the automatic validation results. Select **Confirm** when all checks pass, then **Confirm and Send** to approve the payload. The dashboard displays the assessment response.
 
 Fetching, previewing and exporting never send a report. Local checks verify score and alert-list consistency and require at least one record. They cannot guarantee the assessment API's grading outcome. The backend repeats validation and sends only after explicit approval for a current review. A review expires after 15 minutes and can be attempted once. If the result is uncertain, check the assessment attempt status before preparing another report. Each report sent consumes one of the three available attempts.
 

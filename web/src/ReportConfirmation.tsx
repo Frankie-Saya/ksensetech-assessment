@@ -37,7 +37,7 @@ export function ReportConfirmation({
           Cancel
         </button>
         <button className="send-button" onClick={onConfirm}>
-          Confirm and send
+          Confirm and Send
         </button>
       </div>
     </dialog>

@@ -87,7 +87,7 @@ export function ReportPreview({
             disabled={state !== 'ready' || !validation.passed}
             onClick={() => setConfirming(true)}
           >
-            Send
+            Confirm
           </button>
         </div>
       </div>
