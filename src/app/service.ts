@@ -1,8 +1,9 @@
-import { analyze, type Analysis, type Alerts } from '../domain/scoring';
+import { analyze, type Analysis } from '../domain/scoring';
+import { validateSubmission, type Validation } from '../domain/validation';
 import type { AssessmentGateway } from './ports';
 
-export type ReviewedAnalysis = Analysis & { reviewId: string };
-type Review = { alerts: Alerts; expiresAt: number; attempted: boolean };
+export type ReviewedAnalysis = Analysis & { reviewId: string; validation: Validation };
+type Review = { analysis: Analysis; expiresAt: number; attempted: boolean };
 
 export class ReviewError extends Error {
   constructor(
@@ -40,11 +41,11 @@ export class AssessmentService {
     if (this.reviews.size >= 100) this.reviews.delete(this.reviews.keys().next().value!);
     const reviewId = this.newId();
     this.reviews.set(reviewId, {
-      alerts: structuredClone(analysis.alerts),
+      analysis: structuredClone(analysis),
       expiresAt: time + 15 * 60_000,
       attempted: false,
     });
-    return { ...analysis, reviewId };
+    return { ...analysis, reviewId, validation: validateSubmission(analysis) };
   }
 
   async submit(reviewId: unknown, approved: unknown): Promise<unknown> {
@@ -58,10 +59,12 @@ export class AssessmentService {
       throw new ReviewError('Review expired. Refresh and review the lists again.', 410);
     if (review.attempted)
       throw new ReviewError('This review has already been submitted or attempted.', 409);
+    if (!validateSubmission(review.analysis).passed)
+      throw new ReviewError('Submission checks failed. Refresh and review the data again.', 409);
     // Record the attempt before awaiting the gateway to prevent duplicate sends.
     review.attempted = true;
     try {
-      return await this.gateway.submit(structuredClone(review.alerts));
+      return await this.gateway.submit(structuredClone(review.analysis.alerts));
     } catch {
       throw new ReviewError(
         'Submission status is uncertain. Check the assessment attempt status before preparing another submission.',

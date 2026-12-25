@@ -1,17 +1,20 @@
 import { useRef, useState } from 'react';
 import { formatAlerts } from '../../src/domain/alerts';
 import type { Alerts } from '../../src/domain/scoring';
+import type { Validation } from '../../src/domain/validation';
 import { sendApprovedSubmission } from './api';
 import { SubmissionConfirmation } from './SubmissionConfirmation';
 import './preview.css';
 
 export function SubmissionPreview({
   alerts,
+  validation,
   reviewId,
   onClose,
   onSendingChange,
 }: {
   alerts: Alerts;
+  validation: Validation;
   reviewId: string;
   onClose: () => void;
   onSendingChange: (sending: boolean) => void;
@@ -24,7 +27,7 @@ export function SubmissionPreview({
   const [result, setResult] = useState('');
 
   async function confirmSend() {
-    if (state !== 'ready' || !confirming) return;
+    if (state !== 'ready' || !confirming || !validation.passed) return;
     setState('sending');
     setConfirming(false);
     onSendingChange(true);
@@ -81,17 +84,32 @@ export function SubmissionPreview({
           </button>
           <button
             className="send-button"
-            disabled={state !== 'ready'}
+            disabled={state !== 'ready' || !validation.passed}
             onClick={() => setConfirming(true)}
           >
-            Send Submission
+            Send
           </button>
         </div>
       </div>
-      <p>
-        Review the lists below. Sending requires a separate confirmation and consumes one assessment
-        attempt.
-      </p>
+      <section className="validation" aria-label="Submission checks">
+        <div
+          className={`validation-summary ${validation.passed ? 'passed' : 'failed'}`}
+          role="status"
+        >
+          {validation.passed ? 'Checks passed' : 'Checks failed'}
+        </div>
+        <p>Automatic checks verify the payload against the calculated scores.</p>
+        <ul>
+          {validation.checks.map((check) => (
+            <li key={check.label}>
+              <span className={check.passed ? 'check-pass' : 'check-fail'}>
+                {check.passed ? 'Pass' : 'Fail'}
+              </span>
+              {check.label}
+            </li>
+          ))}
+        </ul>
+      </section>
       <textarea ref={text} aria-label="Submission JSON" value={json} readOnly spellCheck={false} />
       <div className="preview-actions">
         <button className="detail" onClick={() => void copy()}>

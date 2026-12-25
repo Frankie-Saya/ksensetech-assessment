@@ -21,9 +21,9 @@ docker compose down
 
 1. Select **Prepare submission** to inspect the high-risk, fever and data-quality ID lists.
 2. Use **Copy JSON** or **Download JSON** if you want to keep a copy.
-3. Select **Send Submission**, then **Confirm and send** to approve the reviewed payload. The dashboard displays the assessment response.
+3. Review the automatic validation results. Select **Send** when all checks pass, then **Confirm and send** to approve the payload. The dashboard displays the assessment response.
 
-Loading, refreshing, previewing and exporting never submit. The backend sends only after an explicit approval request for a current review. A review expires after 15 minutes and can be attempted once. If the result is uncertain, check the assessment attempt status before creating another review. Each submission consumes one of the three available attempts.
+Loading, refreshing, previewing and exporting never submit. Local checks verify score and alert-list consistency and require at least one record. They cannot guarantee the assessment API's grading outcome. The backend repeats validation and sends only after explicit approval for a current review. A review expires after 15 minutes and can be attempted once. If the result is uncertain, check the assessment attempt status before creating another review. Each submission consumes one of the three available attempts.
 
 The CLI can generate a local JSON file without submitting it.
 

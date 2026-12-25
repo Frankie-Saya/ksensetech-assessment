@@ -142,6 +142,7 @@ function Workspace() {
             <SubmissionPreview
               key={data.reviewId}
               alerts={data.alerts}
+              validation={data.validation}
               reviewId={data.reviewId}
               onSendingChange={setSending}
               onClose={() => setPreview(false)}

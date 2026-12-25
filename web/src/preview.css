@@ -85,3 +85,40 @@
 .preview-head {
   flex-wrap: wrap;
 }
+.validation {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #cbd8d7;
+  border-radius: 10px;
+  background: #f6f9f8;
+}
+.validation-summary {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.validation-summary.passed,
+.check-pass {
+  color: #176c5b;
+}
+.validation-summary.failed,
+.check-fail {
+  color: #a33a35;
+}
+.validation ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.validation li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #42565d;
+}
+.validation li span {
+  font-weight: 700;
+}

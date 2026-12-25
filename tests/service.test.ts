@@ -88,3 +88,17 @@ test('concurrent reviews share a retrieval and a snapshot', async () => {
   expect(reads).toBe(1);
   expect(sent).toHaveLength(0);
 });
+
+test('a failed validation prevents submission even with approval', async () => {
+  const { gateway, sent } = fixture();
+  gateway.listPatients = async () => [];
+  const service = new AssessmentService(
+    gateway,
+    () => 0,
+    () => 'review',
+  );
+  const review = await service.review();
+  expect(review.validation.passed).toBe(false);
+  await expect(service.submit(review.reviewId, true)).rejects.toThrow('checks failed');
+  expect(sent).toHaveLength(0);
+});
