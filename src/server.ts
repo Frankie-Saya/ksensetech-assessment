@@ -1,12 +1,9 @@
 import { Hono } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { analyze } from './scoring';
-import { demoPatients } from './demo';
 import { fetchPatients } from './client';
 
 export const app = new Hono();
-app.get('/api/status', c => c.json({ liveConfigured: Boolean(process.env.DEMO_MED_API_KEY?.trim()) }));
-app.get('/api/demo', c => c.json(analyze(demoPatients)));
 app.post('/api/refresh', async c => {
   const key = process.env.DEMO_MED_API_KEY?.trim();
   if (!key) return c.json({ error: 'Configure DEMO_MED_API_KEY to load assessment data.' }, 400);

@@ -12,27 +12,24 @@ function Mark() {
 
 function Workspace() {
   const [data, setData] = useState<Analysis | null>(null);
-  const [configured, setConfigured] = useState(false);
-  const [source, setSource] = useState('Demo dataset');
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
 
-  async function load(live = false) {
+  async function load() {
     setBusy(true); setError('');
     try {
-      const response = await fetch(live ? '/api/refresh' : '/api/demo', { method: live ? 'POST' : 'GET' });
+      const response = await fetch('/api/refresh', { method: 'POST' });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? 'Unable to load patients');
-      setData(body); setSource(live ? 'Assessment API' : 'Demo dataset');
+      setData(body);
       setFilter('all'); setSelected(null);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load patients'); }
     finally { setBusy(false); }
   }
   useEffect(() => {
     void load();
-    void fetch('/api/status').then(r => r.json()).then(s => setConfigured(Boolean(s.liveConfigured))).catch(() => {});
   }, []);
 
   const cards: { key: Filter; label: string; count: number; hint: string; tone: string }[] = [
@@ -50,7 +47,7 @@ function Workspace() {
     <header className="top"><div className="top-inner"><div className="brand"><Mark/><span>DemoMed <small>HEALTHCARE</small></span></div><div className="top-tag"><span className="dot"/> Assessment workspace</div></div></header>
     <main>
       <section className="intro"><div><div className="eyebrow">CLINICAL DATA REVIEW</div><h1>Patient risk overview</h1><p>Review calculated risk scores and identify records that need attention.</p></div>
-        <div className="actions"><span className="source"><span className="dot"/> {source}</span><button disabled={busy} onClick={() => void load()}>Load demo</button><button className="primary" disabled={busy || !configured} title={!configured ? 'Set DEMO_MED_API_KEY in .env to enable live data' : undefined} onClick={() => void load(true)}>{busy ? 'Loading…' : 'Load API data'}</button></div>
+        <div className="actions"><span className="source"><span className="dot"/> Assessment API</span><button className="primary" disabled={busy} onClick={() => void load()}>{busy ? 'Loading…' : 'Refresh data'}</button></div>
       </section>
       {error && <div className="error" role="alert">{error}</div>}
       <section className="metrics" aria-label="Alert filters">{cards.map(c => <button key={c.key} className={`metric ${c.tone} ${filter === c.key ? 'active' : ''}`} onClick={() => {setFilter(c.key); setSelected(null);}} aria-pressed={filter === c.key}>
@@ -61,7 +58,7 @@ function Workspace() {
         <div className="table-wrap"><table><thead><tr><th>Patient ID</th><th>Risk score</th><th>Fever</th><th>Data quality</th><th><span className="sr">Details</span></th></tr></thead>
           <tbody>{rows.map(s => <React.Fragment key={s.id}><tr><td className="id">{s.id}</td><td><span className={`score ${s.total >= 4 ? 'high' : ''}`}>{s.total} / 7 {s.total >= 4 && '· High'}</span></td><td>{s.fever ? <span className="badge amber-b">Fever</span> : '—'}</td><td>{s.issues.length ? <span className="badge blue-b">{s.issues.length} issue{s.issues.length > 1 ? 's' : ''}</span> : <span className="muted">Complete</span>}</td><td><button className="detail" aria-expanded={selected === s.id} onClick={() => setSelected(selected === s.id ? null : s.id)}>{selected === s.id ? 'Close' : 'Details'}</button></td></tr>
             {selected === s.id && <tr className="expanded"><td colSpan={5}>Blood pressure {s.bp} · Temperature {s.temperature} · Age {s.age}{s.issues.length > 0 && <div>Invalid or missing: {s.issues.map(i => labels[i]).join(', ')}</div>}</td></tr>}
-          </React.Fragment>)}</tbody></table>{!busy && rows.length === 0 && <p className="empty">No matching records.</p>}</div>
+        </React.Fragment>)}</tbody></table>{rows.length === 0 && <p className="empty">{busy ? 'Loading patient records…' : error && !data ? 'Patient records could not be loaded.' : 'No matching records.'}</p>}</div>
       </section>
       <footer>DemoMed · Fictional assessment data · For demonstration only</footer>
     </main>

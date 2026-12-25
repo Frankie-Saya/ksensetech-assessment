@@ -11,7 +11,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` if the file does not already exist. Open [http://localhost:3000](http://localhost:3000). The workspace starts with fictional demo records. Set `DEMO_MED_API_KEY` in `.env` and restart with `docker compose up -d` to enable **Load API data**. `PORT` controls the host port. The key stays in the backend environment. The local `.env` is excluded from Git and the Docker build context.
+On PowerShell, use `Copy-Item .env.example .env` if the file does not already exist. Set `DEMO_MED_API_KEY` in `.env`, then open [http://localhost:3000](http://localhost:3000) after starting Compose. The workspace loads records from the assessment API on startup. Use **Refresh data** to retrieve them again. `PORT` controls the host port. The key stays in the backend environment. The local `.env` is excluded from Git and the Docker build context.
 
 ```sh
 docker compose logs -f app
@@ -41,14 +41,14 @@ The first command retrieves all pages and writes `assessment-results.json` insid
 
 - `src/scoring.ts` contains pure scoring and alert generation functions. The higher blood-pressure stage wins. Invalid fields contribute zero and are listed as quality issues. Numeric strings are accepted after trimming. Missing or duplicate IDs stop analysis to avoid ambiguous alert lists.
 - `src/client.ts` retrieves up to 20 records per page, pauses between pages, honors pagination metadata, and retries transient failures with bounded backoff. It accepts the documented `data` envelope and a few alternate list envelopes. Submission has no automatic retry.
-- `src/server.ts` provides the Hono API and serves the production frontend. `web/` contains the React workspace. `src/demo.ts` supplies offline examples.
+- `src/server.ts` provides the Hono API and serves the production frontend. `web/` contains the React workspace. Patient records are loaded exclusively from the assessment API.
 - `tests/` covers scoring boundaries, malformed inputs, alert thresholds, pagination, transient failures, and submission behavior.
 
 ## How I verified this
 
-I checked the stage precedence by hand using `135/92`, which gives 3 points, and the fever and age boundaries using `99.6°F` and age 40, which each give 1 point. Together they total 5. I also checked `DEMO005` in the fixture by hand. Its scores are 2 for blood pressure, 1 for temperature, and 1 for age, giving a high-risk score of 4. The tests exercise incomplete readings such as `150/` and `/90`, nonnumeric values, and missing fields. Mock responses cover a 429 followed by a 503 and successful paginated requests.
+I checked the stage precedence by hand using `135/92`, which gives 3 points, and the fever and age boundaries using `99.6°F` and age 40, which each give 1 point. Together they total 5. The tests exercise incomplete readings such as `150/` and `/90`, nonnumeric values, and missing fields. Mock responses cover a 429 followed by a 503 and successful paginated requests. Synthetic fixtures are limited to automated tests.
 
-The TypeScript check, 51 tests, and production build passed locally and in the Docker Compose checks service. I started the Compose app, checked the home page and demo API responses, and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations and exercise the complete submission flow with an authorized assessment key.
+The TypeScript check, 51 tests, and production build passed locally and in the Docker Compose checks service. I started the Compose app and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations and exercise the complete submission flow with an authorized assessment key.
 
 During live testing, rapid requests produced HTTP 429. I switched to the documented maximum page size and added a pause between pages. The CLI then retrieved all 47 records, and the dashboard’s live endpoint returned the same record count and alert totals. No assessment submission was made during this check.
 
