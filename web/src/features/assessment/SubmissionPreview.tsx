@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { formatAlerts } from '../../../../src/domain/assessment/alerts';
 import type { Alerts } from '../../../../src/domain/assessment/scoring';
 import { sendApprovedSubmission } from './assessment-api';
+import { SubmissionConfirmation } from './SubmissionConfirmation';
 import './preview.css';
 
 export function SubmissionPreview({
@@ -102,18 +103,10 @@ export function SubmissionPreview({
         <span role="status">{message}</span>
       </div>
       {confirming && (
-        <div className="confirmation" role="alert">
-          <strong>Confirm submission</strong>
-          <p>Send these reviewed lists to the assessment API now?</p>
-          <div className="preview-actions">
-            <button className="detail" onClick={() => setConfirming(false)}>
-              Cancel
-            </button>
-            <button className="send-button" onClick={() => void confirmSend()}>
-              Confirm and send
-            </button>
-          </div>
-        </div>
+        <SubmissionConfirmation
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => void confirmSend()}
+        />
       )}
       {state === 'sending' && <p role="status">Sending submission…</p>}
       {(state === 'sent' || state === 'uncertain') && (
