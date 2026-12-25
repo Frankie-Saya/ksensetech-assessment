@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Score } from '../../src/domain/scoring';
 import type { ReviewedAnalysis } from '../../src/app/service';
-import { SubmissionPreview } from './SubmissionPreview';
+import { ReportPreview } from './ReportPreview';
 import { loadReview } from './api';
 import './styles.css';
 
@@ -120,7 +120,7 @@ function Workspace() {
               <span className="dot" /> Assessment API
             </span>
             <button disabled={busy || sending} onClick={() => void load()}>
-              {busy ? 'Loading…' : 'Refresh data'}
+              {busy ? 'Fetching…' : 'Fetch API'}
             </button>
             <button
               className="primary"
@@ -128,7 +128,7 @@ function Workspace() {
               aria-expanded={preview}
               onClick={() => setPreview(!preview)}
             >
-              Prepare submission
+              Prepare Report
             </button>
           </div>
         </section>
@@ -139,7 +139,7 @@ function Workspace() {
         )}
         {data && (
           <div hidden={!preview}>
-            <SubmissionPreview
+            <ReportPreview
               key={data.reviewId}
               alerts={data.alerts}
               validation={data.validation}

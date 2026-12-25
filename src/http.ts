@@ -16,7 +16,7 @@ export function createApp(service: AssessmentService) {
     }
   });
 
-  app.post('/api/submissions', async (c) => {
+  app.post('/api/reports', async (c) => {
     let body: unknown;
     try {
       body = await c.req.json();
@@ -35,7 +35,7 @@ export function createApp(service: AssessmentService) {
       return c.json(await service.submit(body.reviewId, body.approved));
     } catch (error) {
       if (error instanceof ReviewError) return c.json({ error: error.message }, error.status);
-      return c.json({ error: 'Submission could not be completed.' }, 502);
+      return c.json({ error: 'Report delivery could not be completed.' }, 502);
     }
   });
 

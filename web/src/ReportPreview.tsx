@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import { formatAlerts } from '../../src/domain/alerts';
 import type { Alerts } from '../../src/domain/scoring';
 import type { Validation } from '../../src/domain/validation';
-import { sendApprovedSubmission } from './api';
-import { SubmissionConfirmation } from './SubmissionConfirmation';
+import { sendApprovedReport } from './api';
+import { ReportConfirmation } from './ReportConfirmation';
 import './preview.css';
 
-export function SubmissionPreview({
+export function ReportPreview({
   alerts,
   validation,
   reviewId,
@@ -32,11 +32,11 @@ export function SubmissionPreview({
     setConfirming(false);
     onSendingChange(true);
     try {
-      const response = await sendApprovedSubmission(reviewId);
+      const response = await sendApprovedReport(reviewId);
       setResult(JSON.stringify(response, null, 2));
       setState('sent');
     } catch (error) {
-      setResult(error instanceof Error ? error.message : 'Submission status is uncertain.');
+      setResult(error instanceof Error ? error.message : 'Report delivery status is uncertain.');
       setState('uncertain');
     } finally {
       onSendingChange(false);
@@ -65,11 +65,11 @@ export function SubmissionPreview({
   }
 
   return (
-    <section className="panel preview" aria-label="Submission payload preview">
+    <section className="panel preview" aria-label="Report preview">
       <div className="preview-head">
         <div>
           <div className="eyebrow">ASSESSMENT REVIEW</div>
-          <h2>Submission payload</h2>
+          <h2>Report payload</h2>
         </div>
         <div className="preview-header-actions">
           <button
@@ -91,7 +91,7 @@ export function SubmissionPreview({
           </button>
         </div>
       </div>
-      <section className="validation" aria-label="Submission checks">
+      <section className="validation" aria-label="Report checks">
         <div
           className={`validation-summary ${validation.passed ? 'passed' : 'failed'}`}
           role="status"
@@ -110,7 +110,7 @@ export function SubmissionPreview({
           ))}
         </ul>
       </section>
-      <textarea ref={text} aria-label="Submission JSON" value={json} readOnly spellCheck={false} />
+      <textarea ref={text} aria-label="Report JSON" value={json} readOnly spellCheck={false} />
       <div className="preview-actions">
         <button className="detail" onClick={() => void copy()}>
           Copy JSON
@@ -121,18 +121,18 @@ export function SubmissionPreview({
         <span role="status">{message}</span>
       </div>
       {confirming && (
-        <SubmissionConfirmation
+        <ReportConfirmation
           onCancel={() => setConfirming(false)}
           onConfirm={() => void confirmSend()}
         />
       )}
-      {state === 'sending' && <p role="status">Sending submission…</p>}
+      {state === 'sending' && <p role="status">Sending report…</p>}
       {(state === 'sent' || state === 'uncertain') && (
-        <div className="submission-result" role="status">
+        <div className="report-result" role="status">
           <strong>
             {state === 'sent'
               ? 'Assessment response'
-              : 'Check submission status before trying again'}
+              : 'Check report delivery status before trying again'}
           </strong>
           <pre>{result}</pre>
         </div>

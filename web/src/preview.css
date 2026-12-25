@@ -49,14 +49,14 @@
   padding: 9px 13px;
   font-weight: 650;
 }
-.submission-result {
+.report-result {
   margin-top: 16px;
   padding: 16px;
   border: 1px solid #cbd8d7;
   border-radius: 10px;
   background: #f3f8f6;
 }
-.submission-dialog {
+.report-dialog {
   width: min(440px, calc(100% - 32px));
   padding: 26px;
   border: 1px solid #cbd8d7;
@@ -65,11 +65,11 @@
   color: #24433e;
   box-shadow: 0 20px 60px rgb(15 45 40 / 20%);
 }
-.submission-dialog::backdrop {
+.report-dialog::backdrop {
   background: rgb(20 42 39 / 30%);
   backdrop-filter: blur(6px);
 }
-.submission-dialog h2 {
+.report-dialog h2 {
   margin: 6px 0 10px;
 }
 .dialog-actions {
@@ -78,7 +78,7 @@
   gap: 10px;
   margin-top: 22px;
 }
-.submission-result pre {
+.report-result pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

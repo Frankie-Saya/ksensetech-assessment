@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export function SubmissionConfirmation({
+export function ReportConfirmation({
   onCancel,
   onConfirm,
 }: {
@@ -19,19 +19,18 @@ export function SubmissionConfirmation({
   return (
     <dialog
       ref={dialog}
-      className="submission-dialog"
-      aria-labelledby="submission-confirmation-title"
-      aria-describedby="submission-confirmation-description"
+      className="report-dialog"
+      aria-labelledby="report-confirmation-title"
+      aria-describedby="report-confirmation-description"
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
       }}
     >
-      <div className="eyebrow">ASSESSMENT SUBMISSION</div>
-      <h2 id="submission-confirmation-title">Confirm submission</h2>
-      <p id="submission-confirmation-description">
-        Send the reviewed alert lists to the assessment API? This will consume one assessment
-        attempt.
+      <div className="eyebrow">ASSESSMENT REPORT</div>
+      <h2 id="report-confirmation-title">Confirm report</h2>
+      <p id="report-confirmation-description">
+        Send the reviewed report to the assessment API? This will consume one assessment attempt.
       </p>
       <div className="dialog-actions">
         <button className="detail" autoFocus onClick={onCancel}>

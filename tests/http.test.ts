@@ -23,7 +23,7 @@ test('HTTP submission requires explicit approval of a server-side review', async
   const review = (await response.json()) as { reviewId: string };
   expect(sends).toBe(0);
   const request = (body: unknown) =>
-    app.request('/api/submissions', {
+    app.request('/api/reports', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

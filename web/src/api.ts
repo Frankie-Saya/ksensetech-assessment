@@ -7,14 +7,15 @@ export async function loadReview(): Promise<ReviewedAnalysis> {
   return body as ReviewedAnalysis;
 }
 
-// Called only by the explicit confirmation action in SubmissionPreview.
-export async function sendApprovedSubmission(reviewId: string): Promise<unknown> {
-  const response = await fetch('/api/submissions', {
+// Called only by the explicit confirmation action in ReportPreview.
+export async function sendApprovedReport(reviewId: string): Promise<unknown> {
+  const response = await fetch('/api/reports', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ reviewId, approved: true }),
   });
   const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? 'Submission status could not be determined.');
+  if (!response.ok)
+    throw new Error(body.error ?? 'Report delivery status could not be determined.');
   return body;
 }

@@ -60,14 +60,14 @@ export class AssessmentService {
     if (review.attempted)
       throw new ReviewError('This review has already been submitted or attempted.', 409);
     if (!validateSubmission(review.analysis).passed)
-      throw new ReviewError('Submission checks failed. Refresh and review the data again.', 409);
+      throw new ReviewError('Report checks failed. Fetch the data and review it again.', 409);
     // Record the attempt before awaiting the gateway to prevent duplicate sends.
     review.attempted = true;
     try {
       return await this.gateway.submit(structuredClone(review.analysis.alerts));
     } catch {
       throw new ReviewError(
-        'Submission status is uncertain. Check the assessment attempt status before preparing another submission.',
+        'Report delivery status is uncertain. Check the assessment attempt status before preparing another report.',
         502,
       );
     }
