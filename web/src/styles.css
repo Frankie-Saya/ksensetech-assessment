@@ -136,6 +136,40 @@ p {
   color: white;
   border-color: #176c5b;
 }
+.fetch-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  margin: -8px 0 22px;
+  border: 1px solid #b9d9cf;
+  border-radius: 12px;
+  background: #e6f4ee;
+  color: #185e4e;
+}
+.fetch-status p {
+  font-size: 13px;
+  color: #43665e;
+}
+.fetch-spinner {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #b9d9cf;
+  border-top-color: #176c5b;
+  border-radius: 50%;
+  animation: fetch-spin 0.9s linear infinite;
+}
+@keyframes fetch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fetch-spinner {
+    animation: none;
+  }
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

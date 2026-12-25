@@ -132,6 +132,28 @@ function Workspace() {
             </button>
           </div>
         </section>
+        <div
+          className={busy ? 'fetch-status' : 'sr'}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {busy ? (
+            <>
+              <span className="fetch-spinner" aria-hidden="true" />
+              <div>
+                <strong>Fetching API data</strong>
+                <p>
+                  Retrieving patient records and calculating risk scores. You can keep browsing.
+                </p>
+              </div>
+            </>
+          ) : error ? (
+            'API fetch failed.'
+          ) : (
+            'API data loaded.'
+          )}
+        </div>
         {error && (
           <div className="error" role="alert">
             {error}
@@ -164,7 +186,7 @@ function Workspace() {
                 <i />
                 {c.label}
               </span>
-              <strong>{c.count}</strong>
+              <strong>{data ? c.count : '—'}</strong>
               <span className="hint">{c.hint}</span>
             </button>
           ))}
