@@ -57,6 +57,8 @@ docker compose --profile tools run --rm --build checks
 
 This runs TypeScript checks, Bun tests and the production frontend build. For local development, run `bun install --frozen-lockfile` and `bun run verify`. Run `bun run dev` and `bun run web` in separate terminals for the Vite development interface.
 
+`tests/assessment.test.ts` covers scoring boundaries, conflicting blood-pressure stages, invalid values and data-quality alerts. It also exercises pagination and 429, 500 and 503 retries with a mocked API.
+
 I checked blood-pressure precedence by hand with `135/92`, which scores 3, and the fever and age boundaries with `99.6°F` and age 40, which each score 1. Tests cover malformed readings, missing values, pagination, rate limiting, transient failures and alternate response shapes. Submission tests use a mocked gateway to verify explicit approval, expiry, duplicate prevention and single-request behavior. With more time I would test additional response variations and multi-instance review storage.
 
 ## AI usage
