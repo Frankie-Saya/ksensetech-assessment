@@ -214,6 +214,12 @@ function Workspace() {
               </button>
             ))}
           </div>
+          {busy && (
+            <div className="scores-loading" aria-hidden="true">
+              <span className="fetch-spinner scores-spinner" />
+              <strong>Loading patient scores…</strong>
+            </div>
+          )}
           <div className="table-wrap">
             <table>
               <thead>
@@ -273,13 +279,9 @@ function Workspace() {
                 ))}
               </tbody>
             </table>
-            {rows.length === 0 && (
+            {rows.length === 0 && !busy && (
               <p className="empty">
-                {busy
-                  ? 'Loading patient records…'
-                  : error && !data
-                    ? 'Patient records could not be loaded.'
-                    : 'No matching records.'}
+                {error && !data ? 'Patient records could not be loaded.' : 'No matching records.'}
               </p>
             )}
           </div>
