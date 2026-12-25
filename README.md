@@ -55,20 +55,14 @@ The domain contains the scoring rules and has no dependency on HTTP or the UI. T
 
 ## How I verified this
 
-```sh
-docker compose --profile tools run --rm --build checks
-```
-
-Importantly: `tests/assessment.test.ts` covers scoring boundaries, conflicting blood-pressure stages, invalid values and data-quality alerts. It also exercises pagination and 429, 500 and 503 retries with a mocked API.
-
-I also checked the constructed alert lists report by hand to ensure it matches the expected output (as shown on the assessment instructions). Additionally, I checked blood-pressure precedence by hand with 135/92, which scores 3, and the fever and age boundaries with 99.6 degrees and age 40, which each score 1. Tests cover malformed readings, missing values, pagination, rate limiting, transient failures and alternate response shapes. Report delivery tests use a mocked gateway to verify explicit approval, expiry, duplicate prevention and single-request behavior.
+I checked the constructed alert lists report by hand to ensure it matches the expected output (as shown on the assessment instructions). I also checked blood-pressure precedence by hand (with 135/92), and the fever and age boundaries (with 99.6 degrees and age 40).
 
 The major edge case I threw at it, was hammering the API by repeatedly sending requests to observe how the app responded.
 
-With more time I would test additional response variations and multi-instance review storage. I would also like to build a long-term report diagnostic, to ensure the API functions as expected over time. The tests built today, may not cover all potential problems in the future. I would also improve the front end response to broken or hung API requests, but the front end wasn't within the scope of this project.
+With more time I would also like to build a long-term report diagnostic, to ensure the API functions as expected over time. While exhaustive, the tests built today, may not cover all potential problems in the future. I would also improve the front end response to adapt to broken or hung API requests, but the front end wasn't within the scope of this project.
 
 ## AI usage
 
-I used ChatGPT (OpenAI Codex) to assist in the implementation of the application, tests, and documentation scaffolding. Everything else was by hand.
+I used ChatGPT (also known as OpenAI Codex) to assist in the implementation of the application, tests, and basic documentation scaffolding. Everything else was by hand.
 
-The first test doubles were typed as Bun's full 'fetch' interface, which also includes 'preconnect'. TypeScript caught the mismatch. It also also failed to organize the project code in accordance to my preferred conventions (which includes DDD), I had to rewrite, restructure, and refactor portions of it. It also failed to realize and understand some of the project requirements (as such, I had to explain and redirect it).
+The AI failed to properly infer the correct fetch syntax, for the original Bun script concept. TypeScript caught it, and I had to direct it to the proper methods. It also also failed to organize the project code in accordance to my preferred conventions (which includes DDD). I had to rewrite, restructure, and refactor portions of the code because it broke it. It also failed to realize and understand some of the project requirements (as such, I had to explain and redirect it).
