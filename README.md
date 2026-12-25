@@ -40,7 +40,7 @@ The first command retrieves all pages and writes `assessment-results.json` insid
 ## Design
 
 - `src/scoring.ts` contains pure scoring and alert generation functions. The higher blood-pressure stage wins. Invalid fields contribute zero and are listed as quality issues. Numeric strings are accepted after trimming. Missing or duplicate IDs stop analysis to avoid ambiguous alert lists.
-- `src/client.ts` retrieves up to 20 records per page, pauses between pages, honors pagination metadata, and retries transient failures with bounded backoff. It accepts the documented `data` envelope and a few alternate list envelopes. Submission has no automatic retry.
+- `src/client.ts` retrieves up to 20 records per page, pauses between pages, and retries network errors, invalid JSON, 429s and transient server errors with bounded backoff. It honors `Retry-After` within a 30-second wait budget and reports longer delays. It accepts the documented `data` envelope and several alternate list shapes, normalizes common field names, and checks pagination totals. Submission has no automatic retry.
 - `src/server.ts` provides the Hono API and serves the production frontend. `web/` contains the React workspace. Patient records are loaded exclusively from the assessment API.
 - `tests/` covers scoring boundaries, malformed inputs, alert thresholds, pagination, transient failures, and submission behavior.
 
@@ -48,7 +48,7 @@ The first command retrieves all pages and writes `assessment-results.json` insid
 
 I checked the stage precedence by hand using `135/92`, which gives 3 points, and the fever and age boundaries using `99.6°F` and age 40, which each give 1 point. Together they total 5. The tests exercise incomplete readings such as `150/` and `/90`, nonnumeric values, and missing fields. Mock responses cover a 429 followed by a 503 and successful paginated requests. Synthetic fixtures are limited to automated tests.
 
-The TypeScript check, 51 tests, and production build passed locally and in the Docker Compose checks service. I started the Compose app and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations and exercise the complete submission flow with an authorized assessment key.
+The TypeScript check, 56 tests, and production build passed locally. The Docker Compose checks service runs the same verification. I started the Compose app and used the browser to verify the high-risk filter and score details. With more time I would test against additional real response variations and exercise the complete submission flow with an authorized assessment key.
 
 During live testing, rapid requests produced HTTP 429. I switched to the documented maximum page size and added a pause between pages. The CLI then retrieved all 47 records, and the dashboard’s live endpoint returned the same record count and alert totals. No assessment submission was made during this check.
 

@@ -4,11 +4,17 @@ import { analyze } from './scoring';
 import { fetchPatients } from './client';
 
 export const app = new Hono();
+let pendingAnalysis: ReturnType<typeof loadAnalysis> | undefined;
+async function loadAnalysis(key: string) {
+  return analyze(await fetchPatients(key));
+}
 app.post('/api/refresh', async c => {
   const key = process.env.DEMO_MED_API_KEY?.trim();
   if (!key) return c.json({ error: 'Configure DEMO_MED_API_KEY to load assessment data.' }, 400);
   try {
-    return c.json(analyze(await fetchPatients(key)));
+    // Share an active retrieval across simultaneous dashboard requests.
+    pendingAnalysis ??= loadAnalysis(key).finally(() => { pendingAnalysis = undefined; });
+    return c.json(await pendingAnalysis);
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to load patients' }, 502);
   }
