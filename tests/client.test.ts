@@ -14,7 +14,7 @@ test('follows pagination and retries 429 and 503 with bounded delays', async () 
   const rows = await fetchPatients('test', { fetcher, sleep: async ms => { waits.push(ms); } });
   expect(rows).toEqual([{ patient_id: 'P1' }, { patient_id: 'P2' }]);
   expect(calls).toHaveLength(4);
-  expect(waits).toEqual([2000, 1000]);
+  expect(waits).toEqual([2000, 1000, 2000]);
 });
 
 test('accepts a patients envelope and totalPages', async () => {
@@ -22,7 +22,7 @@ test('accepts a patients envelope and totalPages', async () => {
     const page = Number(new URL(String(input)).searchParams.get('page'));
     return Response.json({ patients: [{ patient_id: `P${page}` }], pagination: { totalPages: 2 } });
   });
-  expect(await fetchPatients('test', { fetcher })).toHaveLength(2);
+  expect(await fetchPatients('test', { fetcher, sleep: async () => {} })).toHaveLength(2);
 });
 
 test('does not retry permanent failures or accept malformed envelopes', async () => {

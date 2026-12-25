@@ -13,7 +13,9 @@ function retryDelay(response: Response | undefined, attempt: number) {
     const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
     if (Number.isFinite(ms) && ms >= 0) return Math.min(ms, 30_000);
   }
-  return Math.min(500 * 2 ** attempt, 8000);
+  return response?.status === 429
+    ? Math.min(5000 * 2 ** attempt, 30_000)
+    : Math.min(500 * 2 ** attempt, 8000);
 }
 
 async function getPage(page: number, limit: number, key: string, options: Options) {
@@ -31,7 +33,7 @@ async function getPage(page: number, limit: number, key: string, options: Option
     }
     if (response.ok) return await response.json() as unknown;
     if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 3) {
-      throw new Error(`Patient request failed (HTTP ${response.status})`);
+      throw new Error(`Patient request failed on page ${page} (HTTP ${response.status})`);
     }
     await sleep(retryDelay(response, attempt));
   }
@@ -41,7 +43,7 @@ async function getPage(page: number, limit: number, key: string, options: Option
 export async function fetchPatients(key: string, options: Options = {}) {
   if (!key.trim()) throw new Error('DEMO_MED_API_KEY is required');
   const patients: Record<string, unknown>[] = [];
-  const limit = 5;
+  const limit = 20;
   for (let page = 1; page <= 1000; page++) {
     const body = await getPage(page, limit, key, options);
     const rows = Array.isArray(body) ? body : record(body) ? body.data ?? body.patients ?? body.results : undefined;
@@ -54,6 +56,7 @@ export async function fetchPatients(key: string, options: Options = {}) {
     else hasNext = rows.length === limit;
     if (!hasNext) return patients;
     if (rows.length === 0) throw new Error(`Empty page ${page} reports more results`);
+    await (options.sleep ?? delay)(2000);
   }
   throw new Error('Pagination exceeded the 1,000-page limit');
 }
