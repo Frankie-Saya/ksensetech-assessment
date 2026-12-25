@@ -63,6 +63,6 @@ With more time I would also like to build a long-term report diagnostic, to ensu
 
 ## AI usage
 
-I used ChatGPT (also known as OpenAI Codex) to assist in the implementation of the application, tests, and basic documentation scaffolding. Everything else was by hand.
+I used ChatGPT (also known as OpenAI Codex) to assist in the implementation of the application, tests, and documentation scaffold.
 
-The AI failed to properly infer the correct fetch syntax, for the original Bun script concept. TypeScript caught it, and I had to direct it to the proper methods. It also also failed to organize the project code in accordance to my preferred conventions (which includes DDD). I had to rewrite, restructure, and refactor portions of the code because it broke it. It also failed to realize and understand some of the project requirements (as such, I had to explain and redirect it).
+The AI failed to properly infer the correct fetch syntax, for the original Bun script concept. I had to direct it to the proper methods. It also also failed to organize the project code in the ways that I prefer (which includes DDD). I had to rewrite, restructure, and refactor portions of the code, because it broke it. It also failed to realize and understand some of the project requirements (as such, I had to explain and redirect it).
