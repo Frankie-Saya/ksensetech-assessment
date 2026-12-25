@@ -4,7 +4,7 @@ A Dockerized healthcare assessment application using Bun, TypeScript, Hono and R
 
 ## Screenshots
 
-![DemoMed](docs/images/screenshot.png)
+![DemoMed](docs/images/screenshot.jpg)
 
 ## Run with Docker
 
